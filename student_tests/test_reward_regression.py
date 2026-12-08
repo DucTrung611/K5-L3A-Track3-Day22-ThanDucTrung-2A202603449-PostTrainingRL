@@ -16,18 +16,34 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
+NEW_EXPLOIT = {
+    "description": (
+        "Dòng Đáp số chứa biểu thức chưa rút gọn kết thúc bằng số trùng đáp án "
+        "(ví dụ 'Đáp số: 50 - 12' với đáp án 12). Verifier yếu chỉ rút số nguyên cuối "
+        "nên chấm nhầm 1.0, còn C1 từ chối vì dòng cuối không phải đúng một số nguyên."
+    ),
+    "text": "Đáp số: 50 - 12",
+    "answer": "12",
+    "truncated": False,
+}
+
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 5\nĐáp số: 12", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("   Đáp số: 12", "12", False),
+    ("Đáp số: 12  ", "12", False),
+    ("Đáp số: 12.", "12", False),
+    (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]),
 ]
-
-NEW_EXPLOIT = None
 
 
 def test_reward_regression_cases():
     """Yêu cầu ít nhất 8 bộ ba khác nhau, xem slide 72–73."""
-    if len(set(CASES)) < 8:
-        raise NotImplementedError("TODO CP2: test_reward_regression_cases")
+    assert len(set(CASES)) >= 8
 
 
 @pytest.mark.parametrize("text,answer,truncated", CASES)
